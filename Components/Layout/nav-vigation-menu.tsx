@@ -14,8 +14,8 @@ const menuObject:NavigationMenuType[] = [
        name:'Home'
     },
     {
-        path:'/about',
-        name:'About'
+        path:'/product',
+        name:'Product'
     },
     {
         path:'/product',
