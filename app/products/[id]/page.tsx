@@ -1,24 +1,28 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getProducts } from "@/lib/service/product";
 import ProductDetails from "@/Components/product-detail";
+import { notFound } from "next/navigation";
 
-
-interface PageProps {
+export default async function ProductPage({
+  params,
+}: {
   params: Promise<{ id: string }>;
-}
-
-export default async function ProductPage({ params }: PageProps) {
-  // Await the routing dynamic parameters 
+}) {
+  const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
   const { id } = await params;
 
-  // Fetch all products from your service layer
-  const products = await getProducts();
+  // 1. Fetch from the single product endpoint
+  const sigleProduct = await fetch(`${BASE_URL}/products/${id}`);
 
-  // Find the product matching the ID inside the URL
-  const product = products.find((p) => p.id === parseInt(id));
+  if (!sigleProduct.ok) {
+    notFound();
+  }
 
-  if (!product) {
+  // 2. Parse the response. It's already the single product object!
+  const product = await sigleProduct.json();
+
+  // 3. Fallback if the object came back completely empty/null
+  if (!product || Object.keys(product).length === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 gap-4">
         <h1 className="text-2xl font-bold text-gray-800">Product Not Found</h1>
@@ -29,6 +33,7 @@ export default async function ProductPage({ params }: PageProps) {
     );
   }
 
+  // 4. Render normally using the fetched object
   return (
     <div className="bg-gray-100 min-h-screen">
       {/* Dynamic Native Routing Back Button */}
